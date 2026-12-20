@@ -20,6 +20,22 @@ object StudyPrefs {
  fun dayTotal(c:Context,cal:Calendar):Long {val k=SimpleDateFormat("yyyy-MM-dd",Locale.US).format(cal.time);return sessions(c).filter{SimpleDateFormat("yyyy-MM-dd",Locale.US).format(Date(it.startedAt))==k}.sumOf{it.duration}}
  fun weekTotal(c:Context):Long {val cal=Calendar.getInstance();cal.set(Calendar.DAY_OF_WEEK,cal.firstDayOfWeek);cal.set(Calendar.HOUR_OF_DAY,0);cal.set(Calendar.MINUTE,0);cal.set(Calendar.SECOND,0);cal.set(Calendar.MILLISECOND,0);return sessions(c).filter{it.startedAt>=cal.timeInMillis}.sumOf{it.duration}}
  fun monthTotal(c:Context):Long {val n=Calendar.getInstance();return sessions(c).filter{val x=Calendar.getInstance().apply{timeInMillis=it.startedAt};x.get(Calendar.YEAR)==n.get(Calendar.YEAR)&&x.get(Calendar.MONTH)==n.get(Calendar.MONTH)}.sumOf{it.duration}}
- fun install(c:Context):Long {val q=p(c);val v=q.getLong("installed_at",0);if(v!=0L)return v;val n=System.currentTimeMillis();q.edit().putLong("installed_at",n).apply();return n}
+ fun install(c:Context):Long {
+  val q=p(c)
+  val saved=q.getLong("installed_at",0)
+  if(saved!=0L)return saved
+  val parser=SimpleDateFormat("yyyy-MM-dd",Locale.US)
+  val legacy=q.all.filterKeys{it.startsWith("day_")}.mapNotNull{(key,value)->
+   val duration=value as? Long ?: return@mapNotNull null
+   val date=try{parser.parse(key.removePrefix("day_"))?.time}catch(_:Exception){null}
+   if(date==null||duration<=0)null else StudySession(date,duration)
+  }
+  val existing=q.getString("sessions","")?:""
+  val migrated=legacy.joinToString("\n"){"${it.startedAt}|${it.duration}"}
+  val all=listOf(existing,migrated).filter{it.isNotBlank()}.joinToString("\n")
+  val first=legacy.minOfOrNull{it.startedAt}?:System.currentTimeMillis()
+  q.edit().putString("sessions",all).putLong("installed_at",first).apply()
+  return first
+ }
  fun saveBlocked(c:Context,s:Set<String>){p(c).edit().putStringSet("blocked",s.toSet()).apply()}
 }
