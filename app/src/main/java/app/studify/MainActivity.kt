@@ -96,6 +96,49 @@ private data class AppChoice(val label:String,val pkg:String)
  }
 }
 @Composable private fun Metric(label:String,value:Long,modifier:Modifier){Column(modifier.background(CARD,RoundedCornerShape(14.dp)).padding(14.dp)){Text(label,fontSize=10.sp,color=DIM,letterSpacing=1.sp);Spacer(Modifier.height(9.dp));Text(compact(value),fontSize=21.sp,fontWeight=FontWeight.Medium)}}
-@Composable private fun AppsScreen(apps:List<AppChoice>,blocked:Set<String>,change:(Set<String>)->Unit){Column(Modifier.fillMaxSize()){Text("Blocked apps",fontSize=24.sp,fontWeight=FontWeight.Medium);Spacer(Modifier.height(6.dp));Text("Restricted until the session ends.",fontSize=12.sp,color=DIM);Spacer(Modifier.height(16.dp));LazyColumn{items(apps){a->Row(Modifier.fillMaxWidth().clickable{change(if(a.pkg in blocked)blocked-a.pkg else blocked+a.pkg}.padding(vertical=10.dp),verticalAlignment=Alignment.CenterVertically){Text(a.label,Modifier.weight(1f),fontSize=15.sp);Switch(checked=a.pkg in blocked,onCheckedChange={change(if(it)blocked+a.pkg else blocked-a.pkg)},colors=SwitchDefaults.colors(checkedThumbColor=BG,checkedTrackColor=FG,uncheckedThumbColor=DIM,uncheckedTrackColor=CARD))};HorizontalDivider(color=DIV)}}}}
+@Composable
+private fun AppsScreen(
+    apps: List<AppChoice>,
+    blocked: Set<String>,
+    change: (Set<String>) -> Unit
+) {
+    Column(Modifier.fillMaxSize()) {
+        Text("Blocked apps", fontSize = 24.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.height(6.dp))
+        Text("Restricted until the session ends.", fontSize = 12.sp, color = DIM)
+        Spacer(Modifier.height(16.dp))
+        LazyColumn {
+            items(apps) { app ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            change(
+                                if (app.pkg in blocked) blocked - app.pkg
+                                else blocked + app.pkg
+                            )
+                        }
+                        .padding(vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(app.label, Modifier.weight(1f), fontSize = 15.sp)
+                    Switch(
+                        checked = app.pkg in blocked,
+                        onCheckedChange = { checked ->
+                            change(if (checked) blocked + app.pkg else blocked - app.pkg)
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = BG,
+                            checkedTrackColor = FG,
+                            uncheckedThumbColor = DIM,
+                            uncheckedTrackColor = CARD
+                        )
+                    )
+                }
+                HorizontalDivider(color = DIV)
+            }
+        }
+    }
+}
 private fun fmt(ms:Long):String{val s=(ms/1000).coerceAtLeast(0);return String.format(Locale.US,"%02d:%02d:%02d",s/3600,(s%3600)/60,s%60)}
 private fun compact(ms:Long):String{val h=TimeUnit.MILLISECONDS.toHours(ms);val m=TimeUnit.MILLISECONDS.toMinutes(ms)%60;return if(h>0)"${h}h ${m}m" else "${m}m"}
