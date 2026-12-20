@@ -1,7 +1,6 @@
 package app.studify
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -61,20 +60,15 @@ private fun StudifyApp() {
     }
 
     val choices = remember {
-        val candidates = listOf(
-            "Instagram" to "com.instagram.android",
-            "YouTube" to "com.google.android.youtube",
-            "WhatsApp" to "com.whatsapp",
-            "Discord" to "com.discord",
-            "Reddit" to "com.reddit.frontpage",
-            "Snapchat" to "com.snapchat.android",
-            "X" to "com.twitter.android",
-            "Facebook" to "com.facebook.katana",
-            "Telegram" to "org.telegram.messenger",
-            "Chrome" to "com.android.chrome",
-            "Minecraft" to "com.mojang.minecraftpe"
-        )
-        candidates.map { AppChoice(it.first, it.second) }
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        context.packageManager.queryIntentActivities(launcher, 0)
+            .mapNotNull { info ->
+                val pkg = info.activityInfo.packageName
+                if (pkg == context.packageName) null
+                else AppChoice(info.loadLabel(context.packageManager).toString(), pkg)
+            }
+            .distinctBy { it.packageName }
+            .sortedBy { it.label.lowercase() }
     }
 
     MaterialTheme(
