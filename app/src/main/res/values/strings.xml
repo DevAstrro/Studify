@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Studify</string>
+    <string name="accessibility_description">Blocks selected apps while a study session is active.</string>
+</resources>
