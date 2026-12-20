@@ -4,6 +4,16 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -59,7 +69,7 @@ private data class AppChoice(val label:String,val pkg:String)
        0->TimerScreen(elapsed,false,false,blocked.size,{StudyPrefs.start(c);active=true;running=true;elapsed=0},{},{},{})
        1->StatsScreen(c)
        2->AppsScreen(apps,blocked){blocked=it;StudyPrefs.saveBlocked(c,it)}
-       else->Column{Text("Setup",fontSize=24.sp,fontWeight=FontWeight.Medium);Spacer(Modifier.height(20.dp));Column(Modifier.fillMaxWidth().clickable{c.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}.padding(vertical=16.dp)){Text("Accessibility access",fontSize=15.sp);Text("Required to detect blocked apps",fontSize=12.sp,color=DIM)};HorizontalDivider(color=DIV);Spacer(Modifier.height(18.dp));Text("All data stays on this device.",fontSize=12.sp,color=DIM)}
+       else->Column{Text("Setup",fontSize=24.sp,fontWeight=FontWeight.Medium);Spacer(Modifier.height(20.dp));Column(Modifier.fillMaxWidth().clickable{c.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}.padding(vertical=16.dp)){Text("Accessibility access",fontSize=15.sp);Text("Required to detect blocked apps",fontSize=12.sp,color=DIM)};HorizontalDivider(color=DIV);Column(Modifier.fillMaxWidth().clickable{c.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))}.padding(vertical=16.dp)){Text("Notification access",fontSize=15.sp);Text("Suppress notifications from blocked apps",fontSize=12.sp,color=DIM)};HorizontalDivider(color=DIV);Spacer(Modifier.height(18.dp));Text("All data stays on this device.",fontSize=12.sp,color=DIM)}
       }
      }
      Row(Modifier.fillMaxWidth().padding(top=10.dp,bottom=8.dp).background(CARD,RoundedCornerShape(18.dp)).padding(5.dp)){
@@ -74,6 +84,8 @@ private data class AppChoice(val label:String,val pkg:String)
 }
 @Composable private fun TimerScreen(elapsed:Long,active:Boolean,running:Boolean,count:Int,start:()->Unit,pause:()->Unit,resume:()->Unit,end:()->Unit){
  val h=TimeUnit.MILLISECONDS.toHours(elapsed)
+ val blink = rememberInfiniteTransition(label="pause-button-blink")
+ val pauseAlpha by blink.animateFloat(initialValue=1f,targetValue=0.42f,animationSpec=infiniteRepeatable(animation=tween(durationMillis=1500),repeatMode=RepeatMode.Reverse),label="pause-alpha")
  Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
   Text(if(!active)"READY" else if(running)"SESSION ACTIVE" else "SESSION PAUSED",color=DIM,fontSize=11.sp,letterSpacing=2.sp)
   Spacer(Modifier.height(25.dp));Text(fmt(elapsed),fontSize=58.sp,fontWeight=FontWeight.Light,letterSpacing=(-2.5).sp,textAlign=TextAlign.Center)
@@ -81,7 +93,7 @@ private data class AppChoice(val label:String,val pkg:String)
   if(h>=3){Spacer(Modifier.height(22.dp));Text("${h}h focused. Keep it steady.",fontSize=14.sp)}
   Spacer(Modifier.height(52.dp))
   if(!active)Button(onClick=start,modifier=Modifier.fillMaxWidth().height(58.dp),shape=RoundedCornerShape(17.dp),colors=ButtonDefaults.buttonColors(containerColor=FG,contentColor=BG)){Text("Start session",fontWeight=FontWeight.SemiBold)}
-  else{Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){OutlinedButton(onClick=if(running)pause else resume,modifier=Modifier.weight(1f).height(56.dp),shape=RoundedCornerShape(16.dp),colors=ButtonDefaults.outlinedButtonColors(contentColor=FG)){Text(if(running)"Pause" else "Resume")};Button(onClick=end,modifier=Modifier.weight(1f).height(56.dp),shape=RoundedCornerShape(16.dp),colors=ButtonDefaults.buttonColors(containerColor=FG,contentColor=BG)){Text("End session")}};Spacer(Modifier.height(18.dp));Text("$count apps restricted",color=DIM,fontSize=12.sp)}
+  else{Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){OutlinedButton(onClick=if(running)pause else resume,modifier=Modifier.weight(1f).height(56.dp).alpha(if(!running)pauseAlpha else 1f),shape=RoundedCornerShape(16.dp),colors=ButtonDefaults.outlinedButtonColors(contentColor=FG)){Text(if(running)"Pause" else "Resume")};Button(onClick=end,modifier=Modifier.weight(1f).height(56.dp),shape=RoundedCornerShape(16.dp),colors=ButtonDefaults.buttonColors(containerColor=FG,contentColor=BG)){Text("End session")}};Spacer(Modifier.height(18.dp));Text("$count apps restricted",color=DIM,fontSize=12.sp)}
  }
 }
 @Composable private fun StatsScreen(c:android.content.Context){
