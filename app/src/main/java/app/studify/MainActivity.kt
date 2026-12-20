@@ -100,8 +100,7 @@ private fun StudifyApp() {
                         StudyPrefs.saveBlocked(context, next)
                     }
                     else -> SettingsScreen(
-                        onAccessibility = { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
-                        onNotifications = { context.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) }
+                        onAccessibility = { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
                     )
                 }
                 Spacer(Modifier.weight(1f))
@@ -252,14 +251,11 @@ private fun AppsScreen(choices: List<AppChoice>, blocked: Set<String>, onChange:
 }
 
 @Composable
-private fun SettingsScreen(onAccessibility: () -> Unit, onNotifications: () -> Unit) {
+private fun SettingsScreen(onAccessibility: () -> Unit) {
     Column {
         Text("Setup", fontSize = 24.sp, fontWeight = FontWeight.Medium, letterSpacing = (-0.7).sp)
         Spacer(Modifier.height(20.dp))
         SetupRow("Accessibility access", "Required to detect blocked apps", onAccessibility)
-        HorizontalDivider(color = Line)
-        SetupRow("Notification access", "Hides notifications from blocked apps", onNotifications)
-        HorizontalDivider(color = Line)
         Spacer(Modifier.height(20.dp))
         Text("Sessions and statistics stay on this device.", color = Muted, fontSize = 12.sp)
     }
