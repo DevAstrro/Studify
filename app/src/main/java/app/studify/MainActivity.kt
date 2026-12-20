@@ -94,7 +94,7 @@ private fun StudifyApp() {
                         onResume = { StudyPrefs.resume(context); running = true },
                         onEnd = { showEndDialog = true }
                     )
-                    1 -> StatsScreen(context, today)
+                    1 -> StatsScreen(context, today + if (active) elapsed else 0L)
                     2 -> AppsScreen(choices, blocked) { next ->
                         blocked = next
                         StudyPrefs.saveBlocked(context, next)
