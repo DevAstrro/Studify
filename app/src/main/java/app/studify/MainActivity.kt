@@ -25,6 +25,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -73,7 +74,7 @@ private data class AppChoice(val label:String,val pkg:String)
       }
      }
      Row(Modifier.fillMaxWidth().padding(top=10.dp,bottom=8.dp).background(CARD,RoundedCornerShape(18.dp)).padding(5.dp)){
-      listOf("Focus","Stats","Apps","Setup").forEachIndexed{i,s->Box(Modifier.weight(1f).background(if(tab==i)FG else Color.Transparent,RoundedCornerShape(14.dp)).clickable{tab=i}.padding(vertical=13.dp),contentAlignment=Alignment.Center){Text(s,color=if(tab==i)BG else DIM,fontSize=12.sp,fontWeight=FontWeight.Medium)}}
+      listOf("Focus","Stats","Apps","Setup").forEachIndexed{i,s->val selectedColor by animateColorAsState(if(tab==i)FG else Color.Transparent,tween(220),label="nav-bg");val textColor by animateColorAsState(if(tab==i)BG else DIM,tween(220),label="nav-text");Box(Modifier.weight(1f).background(selectedColor,RoundedCornerShape(14.dp)).clickable{tab=i}.padding(vertical=13.dp),contentAlignment=Alignment.Center){Text(s,color=textColor,fontSize=12.sp,fontWeight=FontWeight.Medium)}}
      }
     }
    }
